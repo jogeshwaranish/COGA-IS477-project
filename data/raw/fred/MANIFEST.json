@@ -1,0 +1,14 @@
+{
+  "CPIAUCSL.csv": {
+    "bytes": 17782,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "c9be2d4909ffd28d91f07df5d113151b0fe7ba602144ee6fd453d3bc8426efde",
+    "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"
+  },
+  "MORTGAGE30US.csv": {
+    "bytes": 47043,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "45d20db28675827f068d0534949a6c1f431c58193d2153c8fbd9435f5b2530e3",
+    "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US"
+  }
+}

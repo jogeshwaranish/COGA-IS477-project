@@ -1,0 +1,14 @@
+{
+  "acs5_2019.json": {
+    "bytes": 348729,
+    "retrieved_utc": "2026-11-16T17:20:45+00:00",
+    "sha256": "d284f7b8056aed7d6a7d84ea7dee5bdf53ba6e3e4148ab26a202f40b7377267a",
+    "source_url": "https://api.census.gov/data/2019/acs/acs5"
+  },
+  "acs5_2024.json": {
+    "bytes": 351939,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "7cc01288759644a50fd27458cb016177002cc269cd61bc6d77b6aed734b07589",
+    "source_url": "https://api.census.gov/data/2024/acs/acs5"
+  }
+}

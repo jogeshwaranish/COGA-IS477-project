@@ -1,0 +1,62 @@
+{
+  "laucnty15.xlsx": {
+    "bytes": 234094,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "664648657cb762c3d08000d9c7751601f7a63aade2bdd38e6578da2f06b0a85c",
+    "source_url": "https://www.bls.gov/lau/laucnty15.xlsx"
+  },
+  "laucnty16.xlsx": {
+    "bytes": 233806,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "c0b092ce596f41cb8a08eabacdd842b183bb54b2d730a96b9912e8632bdf324a",
+    "source_url": "https://www.bls.gov/lau/laucnty16.xlsx"
+  },
+  "laucnty17.xlsx": {
+    "bytes": 233081,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "9d322016847535cd6a0bf5cb451b2767f2ce04b2cb99da8793341ee2663a17d6",
+    "source_url": "https://www.bls.gov/lau/laucnty17.xlsx"
+  },
+  "laucnty18.xlsx": {
+    "bytes": 232800,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "d354bb58f8726aca7d065922b8595edf0ad4c264c0dff61450f89bbcb22fadc5",
+    "source_url": "https://www.bls.gov/lau/laucnty18.xlsx"
+  },
+  "laucnty19.xlsx": {
+    "bytes": 232457,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "f732ffd9a8a842b42eb52f5c025e39811fc9836ce3d4057bdee016593ecccea4",
+    "source_url": "https://www.bls.gov/lau/laucnty19.xlsx"
+  },
+  "laucnty20.xlsx": {
+    "bytes": 233357,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "e7d35d1336a0b1f1eaa160c6b617ed8a8ea649928cd11cdf8bc65b1f91aca362",
+    "source_url": "https://www.bls.gov/lau/laucnty20.xlsx"
+  },
+  "laucnty21.xlsx": {
+    "bytes": 233088,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "fc1dc4416442acb985ed3972d512f240b3742834ef420b6f2afba14062c0ce3b",
+    "source_url": "https://www.bls.gov/lau/laucnty21.xlsx"
+  },
+  "laucnty22.xlsx": {
+    "bytes": 231994,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "d293e7b7193c23154c7e4a5b5fdfc6ea34e4ae1255e3871463343b5379ca0763",
+    "source_url": "https://www.bls.gov/lau/laucnty22.xlsx"
+  },
+  "laucnty23.xlsx": {
+    "bytes": 232111,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "d5d7b3a80c941f96f1a38a76ac088532eb7f1c7fd0c28cf7718519a194f807be",
+    "source_url": "https://www.bls.gov/lau/laucnty23.xlsx"
+  },
+  "laucnty24.xlsx": {
+    "bytes": 232377,
+    "retrieved_utc": "2026-11-16T17:20:47+00:00",
+    "sha256": "fe330b9f9c96a2338d125b9b0729132a5be7ffbe392a94385f135416eb3e889e",
+    "source_url": "https://www.bls.gov/lau/laucnty24.xlsx"
+  }
+}
