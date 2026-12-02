@@ -34,3 +34,256 @@ Execute the main script to run the data pipeline and analysis:
 ```bash
 python run_all.py
 ```
+
+# Data Profiles
+
+This project uses four primary data sources: Zillow, the American Community Survey (ACS), the Bureau of Labor Statistics Local Area Unemployment Statistics (BLS LAUS), and the Federal Reserve Economic Data (FRED) database. Together, these datasets provide information about housing prices, household income, population, rental conditions, employment, unemployment, mortgage rates, and inflation.
+
+The datasets are used to investigate changes in U.S. housing affordability between two periods: 2015–2019 and 2020–2024. Each source contributes a different perspective on affordability. Zillow provides housing market values, ACS provides demographic and household financial information, BLS provides county-level labor market conditions, and FRED supplies national economic indicators.
+
+All county-level datasets are integrated using five-digit Federal Information Processing Standards (FIPS) county codes. Data is aggregated into comparable five-year periods to support analysis across counties and regions.
+
+## 1. Zillow Home Value Index (ZHVI)
+
+### Structure and Content
+
+The Zillow Home Value Index (ZHVI) is a housing market dataset published by Zillow Research. This project uses the county-level ZHVI for all homes, including single-family residences and condominiums, using the middle-tier, smoothed, and seasonally adjusted measure.
+
+The dataset provides estimates of typical home values for counties across the United States. It contains historical monthly observations beginning in 2000 and continuing through the latest available reporting period. Each record represents a geographic area, with monthly home value observations provided across separate columns.
+
+The original dataset is distributed as a CSV file. Important fields include:
+
+- `StateCodeFIPS`: Identifies the state using its FIPS code.
+- `MunicipalCodeFIPS`: Identifies the county using its county FIPS code.
+- `RegionName`: Provides the county or geographic area's name.
+- `State`: Identifies the state associated with the observation.
+- Monthly date columns: Contain estimated typical home values for each month.
+
+The monthly observations are transformed during preprocessing to create comparable five-year averages for 2015–2019 and 2020–2024. State and county FIPS codes are combined into a standardized five-digit county identifier to support integration with ACS and BLS data.
+
+**File information:**
+- Format: CSV
+- Original frequency: Monthly
+- Geographic level: County
+- Time coverage: 2000 through the latest available reporting period
+- Records: [Insert number of county records after download]
+- Repository location: `data/raw/zillow/`
+- Source: https://www.zillow.com/research/data/
+
+### Legal and Ethical Considerations
+
+Zillow provides housing data for research and analytical purposes, but its Terms of Use restrict redistribution of its original datasets. Although the data is publicly accessible, this does not mean that the raw files can be freely republished or redistributed.
+
+To respect these restrictions, the project maintains the Zillow download process and associated metadata rather than distributing the original raw CSV files through GitHub. The repository's `.gitignore` excludes files under `data/raw/zillow/` while allowing `MANIFEST.json` to remain.
+
+Any analysis, visualizations, or findings derived from Zillow data should properly credit Zillow Research as the original source. The project should also avoid presenting Zillow estimates as exact transaction prices. ZHVI represents an estimated typical home value, not the actual sale price of every property in a county.
+
+Another consideration is geographic coverage. Zillow may have less complete data for smaller or less populated counties. Missing observations should be documented rather than interpreted as evidence that housing markets in those counties did not change.
+
+### Contribution to Research Questions
+
+Zillow is the primary source for measuring changes in housing values across U.S. counties. It directly supports the project's first research question: How did housing affordability change between 2015–2019 and 2020–2024?
+
+The project's main affordability measure compares typical home values with median household income from ACS. By examining changes in Zillow home values across both periods, the team can identify counties where housing prices increased substantially relative to local incomes.
+
+Zillow also contributes to the second research question by helping identify geographic patterns in housing appreciation. Comparing county-level changes makes it possible to determine whether certain states or regions experienced larger declines in affordability.
+
+Finally, Zillow home values support the project's fourth research question. By combining housing values with mortgage rates from FRED, the team can estimate how changes in home prices and borrowing costs affected the monthly cost of purchasing a home.
+
+## 2. American Community Survey (ACS) 5-Year Estimates
+
+### Structure and Content
+
+The American Community Survey (ACS) is conducted by the U.S. Census Bureau and provides demographic, economic, social, and housing information about communities across the United States.
+
+This project uses ACS five-year estimates for 2015–2019 and 2020–2024. Five-year estimates combine survey responses collected over a five-year period, providing more reliable estimates for smaller geographic areas, including counties.
+
+The project retrieves data through the Census Bureau's API using the following tables:
+
+- `B19013`: Median household income.
+- `B01003`: Total population.
+- `B25003`: Housing tenure, including owner-occupied and renter-occupied housing.
+- `B25064`: Median gross rent.
+- `B25077`: Median home value.
+
+These variables provide information about household financial conditions, population changes, housing tenure, and rental costs.
+
+The API returns structured JSON data, which is processed into tabular datasets for analysis. Each observation includes geographic identifiers, variable values, and associated geographic information. The county and state FIPS codes are used to construct the standardized five-digit county identifier.
+
+The ACS data is transformed into a consistent structure so that the two five-year periods can be compared. Dollar-denominated variables are also adjusted to 2024 dollars where appropriate to account for inflation.
+
+**File information:**
+- Format: JSON from the Census API; processed tabular data (CSV).
+- Frequency: Five-year estimates.
+- Geographic level: County.
+- Time coverage: 2015–2019 and 2020–2024.
+- Tables: B19013, B01003, B25003, B25064, and B25077.
+- Records: [Insert number of county observations after processing].
+- Repository location: `data/raw/acs/` (confirm actual folder name).
+- Source: https://api.census.gov/
+
+### Legal and Ethical Considerations
+
+ACS data is produced by the federal government and is generally considered public domain information. Researchers can access and analyze the data without purchasing a license.
+
+However, the Census API requires responsible handling of API credentials. The project uses a Census API key stored as an environment variable named `CENSUS_API_KEY`. Team members should never commit their personal API keys to GitHub or include them directly in Python scripts.
+
+The repository should keep API credentials in environment variables or an untracked `.env` file. The `.env` file should remain listed in `.gitignore` to prevent accidental disclosure.
+
+There are also statistical and ethical considerations when interpreting ACS estimates. Because ACS results are survey-based estimates, they contain margins of error. Smaller counties may have less precise estimates due to smaller sample sizes.
+
+Researchers should avoid treating estimates as exact population values. Large margins of error should be considered when comparing counties, particularly when differences between estimates are relatively small.
+
+Additionally, five-year estimates represent overlapping survey periods rather than measurements taken at a single point in time. This distinction is important when interpreting changes between the two study periods.
+
+### Contribution to Research Questions
+
+ACS provides the household income and demographic information needed to evaluate housing affordability.
+
+Its median household income variable (B19013) is especially important because it serves as the denominator in the project's price-to-income ratio. Comparing Zillow home values with ACS income allows the team to measure whether housing prices have increased faster than household earnings.
+
+ACS also contributes to the third research question by providing population, renter share, and housing-related information that can help explain why some counties experienced greater affordability declines than others.
+
+For example, counties experiencing substantial population growth may face increased housing demand. Similarly, counties with larger renter populations may have different housing market conditions than counties with higher homeownership rates.
+
+The median gross rent variable also provides additional context about rental affordability, while median home value (B25077) provides an independent comparison against Zillow's home value estimates.
+
+Overall, ACS allows the project to move beyond simply measuring home price increases and evaluate those increases relative to the economic conditions of households living in each county.
+
+## 3. Bureau of Labor Statistics Local Area Unemployment Statistics (BLS LAUS)
+
+### Structure and Content
+
+The Local Area Unemployment Statistics (LAUS) program is maintained by the U.S. Bureau of Labor Statistics (BLS). It provides employment, unemployment, and labor force estimates for geographic areas throughout the United States.
+
+This project uses county-level annual average LAUS data from 2015 through 2024. Unlike Zillow's monthly observations and ACS's five-year estimates, LAUS provides annual observations, making it useful for examining changes in local labor market conditions over time.
+
+The dataset contains the following primary variables:
+
+- State FIPS Code: Identifies the state.
+- County FIPS Code: Identifies the county.
+- Year: Identifies the reporting year.
+- Labor force: Number of people employed or actively seeking employment.
+- Employed: Number of people currently employed.
+- Unemployed: Number of people unemployed and actively seeking work.
+- Unemployment rate: Percentage of the labor force that is unemployed.
+
+The project obtains annual county files named `laucntyYY.xlsx`, where `YY` represents the reporting year. These Excel files are processed using Python to extract relevant observations and standardize geographic identifiers.
+
+The state and county FIPS codes are combined into a five-digit identifier. Annual values are then aggregated into the two comparison periods, 2015–2019 and 2020–2024.
+
+**File information:**
+- Format: Excel (`.xlsx`).
+- Frequency: Annual averages.
+- Geographic level: County.
+- Time coverage: 2015–2024.
+- Original files: `laucntyYY.xlsx`.
+- Records: [Insert total records across the ten annual files].
+- Repository location: `data/raw/bls_laus/` (confirm actual folder name).
+- Source: https://www.bls.gov/lau/
+
+### Legal and Ethical Considerations
+
+BLS LAUS data is produced by a federal government agency and is generally available for public use without licensing fees or redistribution restrictions.
+
+Although the dataset is publicly available, the project should properly identify the Bureau of Labor Statistics as the original source when presenting findings or visualizations.
+
+One important consideration is that unemployment statistics do not capture every aspect of economic well-being. The unemployment rate only accounts for individuals who are unemployed and actively participating in the labor force. It does not fully represent underemployment, discouraged workers, differences in wages, or household financial stability.
+
+Additionally, county-level labor market estimates may be revised as new information becomes available. The project should document the data retrieval date and maintain consistent reporting periods when comparing results.
+
+### Contribution to Research Questions
+
+BLS LAUS helps answer the project's third research question: What economic characteristics do counties with the largest declines in housing affordability have in common?
+
+By incorporating county-level unemployment rates, employment, and labor force estimates, the team can investigate whether changes in local labor market conditions are associated with changes in housing affordability.
+
+For example, counties with rising unemployment may experience weaker household financial stability, making increases in housing costs more difficult to manage. Conversely, counties with strong employment growth may experience increased housing demand and upward pressure on home values.
+
+The dataset also supports comparisons across the two five-year periods. By calculating average annual unemployment rates for 2015–2019 and 2020–2024, the project can examine whether changes in employment conditions correspond with changes in price-to-income ratios.
+
+BLS data therefore provides an important economic perspective that complements Zillow's housing market measurements and ACS's household income estimates.
+
+## 4. Federal Reserve Economic Data (FRED)
+
+### Structure and Content
+
+Federal Reserve Economic Data (FRED) is an economic database maintained by the Federal Reserve Bank of St. Louis. It provides access to thousands of economic and financial time series from government agencies and other data providers.
+
+Unlike Zillow, ACS, and BLS, which provide county-level information, this project uses national FRED indicators to account for broader economic conditions that influence housing affordability across the United States.
+
+The project incorporates two primary FRED series:
+
+**1. MORTGAGE30US: 30-Year Fixed Rate Mortgage Average**
+
+This series measures the average interest rate for 30-year fixed-rate mortgages in the United States. It is published weekly and provides an indication of borrowing costs for prospective homeowners.
+
+Mortgage rates are particularly important because they influence the monthly payments required to purchase a home. Even if home values remain constant, higher mortgage rates can increase the cost of financing a property.
+
+**2. CPIAUCSL: Consumer Price Index for All Urban Consumers**
+
+This series measures changes in the average price level of goods and services purchased by urban consumers. It is published monthly and is used as an indicator of inflation.
+
+The project uses CPI to adjust dollar-denominated values into 2024 dollars. This allows household income and housing values from different periods to be compared in more consistent purchasing-power terms.
+
+FRED data is available through its API and can be downloaded in CSV format. The downloaded time series contain dates and corresponding economic values.
+
+The mortgage rate series contains weekly observations, while CPI contains monthly observations. Both series are aggregated into the two five-year comparison periods before being incorporated into the county-level analysis.
+
+**File information:**
+- Format: CSV.
+- Mortgage rate frequency: Weekly.
+- CPI frequency: Monthly.
+- Geographic level: National.
+- Time coverage: 2015–2024.
+- Series: MORTGAGE30US and CPIAUCSL.
+- Records: [Insert number of observations for each series].
+- Repository location: `data/raw/fred/` (confirm actual folder name).
+- Source: https://fred.stlouisfed.org/
+
+### Legal and Ethical Considerations
+
+FRED provides public access to economic time series, but users should recognize that FRED is a database and distribution platform. Individual series may originate from different agencies and have their own attribution and usage requirements.
+
+The project should credit the Federal Reserve Bank of St. Louis and identify the original data sources associated with each series when appropriate.
+
+If the project accesses data through an API, credentials should be stored in environment variables rather than committed to GitHub. API keys should not be included in publicly accessible scripts or configuration files.
+
+There are also methodological considerations when interpreting national economic indicators. Mortgage rates and CPI are national measures and do not represent the exact economic conditions of individual counties.
+
+Applying a national mortgage rate to every county provides a consistent comparison, but it does not account for differences in local lending markets, borrower creditworthiness, property taxes, insurance, or down payments.
+
+Similarly, CPI is a general inflation measure and does not specifically measure changes in housing costs in every county.
+
+These limitations should be acknowledged when interpreting the project's affordability estimates.
+
+### Contribution to Research Questions
+
+FRED contributes directly to the project's fourth research question: How much of the change in affordability came from home prices, and how much came from mortgage rates?
+
+The 30-year mortgage rate series is used to estimate the monthly mortgage payments associated with purchasing a typical home in each county. By combining Zillow home values with mortgage rates, the team can estimate how borrowing costs affect housing affordability.
+
+The project can compare the price-to-income ratio with the payment-to-income ratio to distinguish between changes in home prices and changes in financing costs.
+
+For example, a county may experience moderate home value growth but still experience a substantial increase in monthly mortgage payments because interest rates have increased.
+
+CPI also supports the project's overall methodology by allowing monetary values to be expressed in consistent 2024 dollars. This is particularly important when comparing median household income and home values across the two five-year periods.
+
+Although FRED does not provide county-specific economic conditions, its national indicators help account for broader economic forces that influence housing affordability across the country.
+
+## Summary of Dataset Integration
+
+The four datasets work together to provide a comprehensive view of housing affordability.
+
+| Dataset | Main contribution | Frequency | Geographic level |
+|---|---|---|---|
+| Zillow ZHVI | Typical home values | Monthly | County |
+| ACS | Income, population, rent, housing tenure | Five-year estimates | County |
+| BLS LAUS | Employment and unemployment | Annual | County |
+| FRED | Mortgage rates and inflation | Weekly/monthly | National |
+
+The integration process standardizes county identifiers using five-digit FIPS codes and aggregates Zillow and BLS observations into the two five-year periods. ACS already provides five-year estimates, while FRED indicators are averaged over the corresponding periods and applied across counties.
+
+After integration, the datasets support the calculation of price-to-income and payment-to-income ratios. These measures allow the team to compare affordability changes across counties, identify regional patterns, and investigate how local economic conditions and national financial trends relate to housing affordability.
+
+All transformations should be documented, and the original downloaded data should remain unchanged wherever redistribution restrictions permit. This approach helps ensure that the analysis is transparent, reproducible, and appropriately acknowledges the limitations of each source.
