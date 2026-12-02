@@ -1,4 +1,7 @@
 __pycache__/
 .venv/
 .env
-data/
+data/interim/
+data/raw/zillow/*
+!data/raw/zillow/MANIFEST.json
+
