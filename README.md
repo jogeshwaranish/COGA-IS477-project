@@ -287,3 +287,32 @@ The integration process standardizes county identifiers using five-digit FIPS co
 After integration, the datasets support the calculation of price-to-income and payment-to-income ratios. These measures allow the team to compare affordability changes across counties, identify regional patterns, and investigate how local economic conditions and national financial trends relate to housing affordability.
 
 All transformations should be documented, and the original downloaded data should remain unchanged wherever redistribution restrictions permit. This approach helps ensure that the analysis is transparent, reproducible, and appropriately acknowledges the limitations of each source.
+
+# Data Quality
+
+We checked data quality two times. [`05_profile_raw.py`](scripts/05_profile_raw.py) profiled every file before any
+cleaning ([pre_integration_report.md](results/quality/pre_integration_report.md)), and
+[`11_quality_post.py`](scripts/11_quality_post.py) checked the final integrated table
+([post_integration_report.md](results/quality/post_integration_report.md)). In the next few passages, we will discuss the following dimensions:
+consistency, accuracy, timeliness and completeness. 
+
+### Consistency
+
+No data source had duplicate or bad FIPS codes. To further verify we checked each source's internal arithmetic. In the
+ACS, renter plus owner households equals occupied units in every row. In BLS, employed plus unemployed
+equals the labor force in every row, and every reported unemployment rate is within 0.15 points of
+`unemployed / labor force`. The 78 BLS rates flagged as outside 0–100 are the 78 fully blank rows above.
+
+The serious consistency problem was geographic. Connecticut replaced its 8 counties with 9 planning
+regions, and the sources switched at different times. In 2015–2019 the ACS uses the old counties
+(09001–09015) while BLS uses the new regions (09110–09190). In 2020–2024 Zillow still uses the old
+counties while the ACS uses the regions. No single geography exists in all sources for both periods,
+so we excluded Connecticut (see Data cleaning). After integration there are 0 duplicate
+(fips, period) keys, 0 invalid FIPS, 0 negative values, every renter share is in [0, 1] and every
+unemployment rate is in [0, 100].
+
+### Accuracy
+
+Because the data is already collected, we cannot find the truth. We checked accuracy by comparing ACS sources to Zillow sources. The ACS asks owners what their home is worth. Zillows ZHVI is a modeled market value. Each source measures the thing, but independently. Across counties, the correlation between ACS and Zillow data is r = 0.954 for 2015 to 2019 and r = 0.962 for 2020 to 2024. The median Zillow/ACS ratio is 1.065; Zillow values are six and a half percent higher, yet the two sources rank counties almost the same. For income, we calculated a coefficient of variation from each ACS margin of error, using CV = (MOE / 1.645) / estimate. Ten rows had CV greater than 0.30 during cleaning. Three of those rows remain in the final table. We kept those rows. Marked them in the income_low_reliability column, instead of dropping them. The median price-to-income ratio is 2.85 for 2015 to 2019 and 3.32 for 2020 to 2024. The seven county-periods with a price-to-income ratio above 15 are Pitkin and San Miguel (CO), Nantucket (MA), New York County (NY) and Teton (WY). These are resort and high‑cost places, not data errors, so we kept them.
+
+# Data Cleaning
