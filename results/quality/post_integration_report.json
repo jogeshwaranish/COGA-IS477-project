@@ -7,8 +7,8 @@
     },
     "counties_with_both_periods": 2996,
     "population_share_covered_by_period": {
-      "2015-2019": 320.6,
-      "2020-2024": 330.8
+      "2015-2019": 0.999,
+      "2020-2024": 0.999
     },
     "join_losses": {
       "acs_zillow_join": {
