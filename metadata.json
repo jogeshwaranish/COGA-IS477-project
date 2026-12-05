@@ -1,0 +1,14 @@
+{
+  "types": {"resourceTypeGeneral": "Dataset", "resourceType": "County housing affordability panel"},
+  "titles": [{"title": "County Housing Affordability, 2015-2019 vs 2020-2024"}],
+  "descriptions": [{"descriptionType": "Abstract", "description": "Integrated county x period table joining Zillow ZHVI, ACS 5-year, BLS LAUS and FRED to measure change in price-to-income and payment-to-income."}],
+  "subjects": [{"subject": "housing affordability"}, {"subject": "data curation"}, {"subject": "ACS"}, {"subject": "Zillow"}],
+  "alternateIdentifiers": [{"alternateIdentifier": "https://github.com/jogeshwaranish/COGA-IS477-project", "alternateIdentifierType": "URL"}],
+  "rightsList": [{"rights": "MIT License", "rightsURI": "https://opensource.org/licenses/MIT"}],
+  "contributors": [
+    {"name": "Bellamkonda, Anish", "contributorType": "ContactPerson"},
+    {"name": "Rista, Aron", "contributorType": "ProjectMember"},
+    {"name": "Siddiqi, Eman", "contributorType": "ProjectMember"},
+    {"name": "Wang, Steven", "contributorType": "ProjectMember"}
+  ]
+}
