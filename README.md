@@ -333,6 +333,3 @@ We kept them and recorded the count in `zillow_months` column so that analyses c
 - **Independent sources agree:** Zillow and ACS home values correlate at 0.95–0.96 after the join. A
   misaligned join on FIPS would destroy that correlation.
 
-
-
-# Data Cleaning
