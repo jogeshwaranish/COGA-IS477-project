@@ -315,4 +315,24 @@ unemployment rate is in [0, 100].
 
 Because the data is already collected, we cannot find the truth. We checked accuracy by comparing ACS sources to Zillow sources. The ACS asks owners what their home is worth. Zillows ZHVI is a modeled market value. Each source measures the thing, but independently. Across counties, the correlation between ACS and Zillow data is r = 0.954 for 2015 to 2019 and r = 0.962 for 2020 to 2024. The median Zillow/ACS ratio is 1.065; Zillow values are six and a half percent higher, yet the two sources rank counties almost the same. For income, we calculated a coefficient of variation from each ACS margin of error, using CV = (MOE / 1.645) / estimate. Ten rows had CV greater than 0.30 during cleaning. Three of those rows remain in the final table. We kept those rows. Marked them in the income_low_reliability column, instead of dropping them. The median price-to-income ratio is 2.85 for 2015 to 2019 and 3.32 for 2020 to 2024. The seven county-periods with a price-to-income ratio above 15 are Pitkin and San Miguel (CO), Nantucket (MA), New York County (NY) and Teton (WY). These are resort and high‑cost places, not data errors, so we kept them.
 
+### Timeliness
+The 2020–2024 ACS 5-year release is the newest available data. The raw Zillow and FRED
+files run to late 2026, but we cut every source to January 2015–December 2024 so the two periods match the
+ACS vintages exactly. One issue does remain. The median county has 60 Zillow months in each period, but
+461 county-period rows have fewer than 48, almost all in 2015–2019 (as few as 1 month, compared with at
+least 57 in 2020–2024). For those counties the "2015–2019" price is really an average of the years that started popping up in and then continue.
+We kept them and recorded the count in `zillow_months` column so that analyses can filter on it.
+
+### Why we believe the integration worked
+- **The row counts add up.** 6,074 county-period rows matched across ACS, Zillow and BLS; removing the 82 rows
+  for the 41 counties found in only one period leaves 5,992 rows, the final table size
+  ([integration_log.json](results/quality/integration_log.json)).
+- **Every lost row has a known cause:** Zillow's missing small counties, Puerto Rico, Connecticut
+  and the Valdez-Cordova split.
+- **The keys are clean:** no duplicate or invalid pairs, and every county has both periods.
+- **Independent sources agree:** Zillow and ACS home values correlate at 0.95–0.96 after the join. A
+  misaligned join on FIPS would destroy that correlation.
+
+
+
 # Data Cleaning
