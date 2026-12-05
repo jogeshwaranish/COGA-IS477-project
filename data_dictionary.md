@@ -1,59 +1,62 @@
 # Data Dictionary
 
-This file describes every column in the two analysis tables the pipeline produces. All dollar values are in 2024 dollars, converted with CPI-U (CPIAUCSL, 2024 annual average = 313.698). The two periods are the ACS 5-year windows 2015-2019 and 2020-2024.
+Columns for the two main output tables. A few notes that apply to everything:
 
-## `data/processed/county_period.csv`
+- All dollar amounts are in 2024 dollars (adjusted with CPI-U from FRED).
+- The two periods are the ACS 5-year windows: 2015-2019 and 2020-2024.
 
-Built by [`scripts/10_integrate.py`](scripts/10_integrate.py). One row per county per period: 2,996 counties × 2 periods = 5,992 rows. The key is `fips` + `period`.
+## data/processed/county_period.csv
 
-| column | type | units | source | description |
-|---|---|---|---|---|
-| `fips` | string | 5-digit code | ACS / Zillow / BLS | County FIPS code (2-digit state + 3-digit county), zero-padded. Join key. |
-| `period` | string | none | derived | `"2015-2019"` or `"2020-2024"`. Join key. |
-| `acs_name` | string | none | ACS | County name as published by the Census Bureau, e.g. "Autauga County, Alabama". |
-| `state_abbr` | string | 2-letter code | Zillow | State postal abbreviation. |
-| `population` | float | persons | ACS B01003_001E | Total population, 5-year estimate. |
-| `median_hh_income_2024usd` | float | 2024 USD per year | ACS B19013_001E | Median household income, converted from the ACS vintage's dollars to 2024 dollars. |
-| `income_cv` | float | ratio | derived from ACS B19013 | Coefficient of variation of median income: (margin of error / 1.645) / estimate. Higher means less reliable. |
-| `income_low_reliability` | boolean | none | derived | `True` when `income_cv` is above 0.30. Flagged, not dropped. |
-| `median_gross_rent_2024usd` | float | 2024 USD per month | ACS B25064_001E | Median gross rent, converted to 2024 dollars. |
-| `acs_median_home_value_2024usd` | float | 2024 USD | ACS B25077_001E | Median owner-reported home value, converted to 2024 dollars. Used to cross-check Zillow. |
-| `renter_share` | float | share (0 to 1) | derived from ACS B25003 | Renter-occupied units divided by all occupied units. |
-| `zhvi_2024usd` | float | 2024 USD | Zillow ZHVI | Typical home value (all homes, middle tier, smoothed, seasonally adjusted). Each month is converted to 2024 dollars, then averaged over the period. |
-| `zillow_months` | integer | months | Zillow ZHVI | Number of months with a Zillow value in the period (maximum 60). |
-| `labor_force` | float | persons | BLS LAUS | Average annual labor force over the period's five years. |
-| `unemp_rate` | float | percent | derived from BLS LAUS | Pooled unemployment rate for the period: total unemployed ÷ total labor force × 100. |
-| `bls_years` | integer | years | BLS LAUS | Number of years of BLS data in the period (5 for every row). |
-| `mortgage_rate` | float | percent | FRED MORTGAGE30US | Average 30-year fixed mortgage rate for the period (national; same for every county). 3.99 for 2015-2019, 4.98 for 2020-2024. |
-| `price_to_income` | float | ratio | derived | `zhvi_2024usd` ÷ `median_hh_income_2024usd`. Main affordability measure; higher is less affordable. |
-| `annual_payment_2024usd` | float | 2024 USD per year | derived | Yearly principal and interest on the typical home with 20% down and a 30-year fixed loan at `mortgage_rate`. |
-| `payment_to_income` | float | share (0 to 1) | derived | `annual_payment_2024usd` ÷ `median_hh_income_2024usd`. Secondary affordability measure that reflects interest rates. |
-
-## `results/analysis/county_changes.csv`
-
-Built by [`scripts/12_analyze.py`](scripts/12_analyze.py). One row per county (2,996 rows), with both periods side by side. Columns ending in `_1` are 2015-2019 and columns ending in `_2` are 2020-2024. Changes are always 2020-2024 minus 2015-2019.
+Made by [10_integrate.py](scripts/10_integrate.py). One row per county per period, so 2,996 counties x 2 periods = 5,992 rows. Key is fips + period.
 
 | column | type | units | source | description |
 |---|---|---|---|---|
-| `fips` | string | 5-digit code | county_period | County FIPS code. Key. |
-| `population_1`, `population_2` | float | persons | county_period | `population` in each period. |
-| `median_hh_income_2024usd_1`, `median_hh_income_2024usd_2` | float | 2024 USD per year | county_period | `median_hh_income_2024usd` in each period. |
-| `zhvi_2024usd_1`, `zhvi_2024usd_2` | float | 2024 USD | county_period | `zhvi_2024usd` in each period. |
-| `unemp_rate_1`, `unemp_rate_2` | float | percent | county_period | `unemp_rate` in each period. |
-| `renter_share_1`, `renter_share_2` | float | share (0 to 1) | county_period | `renter_share` in each period. |
-| `mortgage_rate_1`, `mortgage_rate_2` | float | percent | county_period | `mortgage_rate` in each period. |
-| `price_to_income_1`, `price_to_income_2` | float | ratio | county_period | `price_to_income` in each period. |
-| `payment_to_income_1`, `payment_to_income_2` | float | share (0 to 1) | county_period | `payment_to_income` in each period. |
-| `acs_name` | string | none | county_period | County name. |
-| `state_abbr` | string | 2-letter code | county_period | State postal abbreviation. |
-| `region` | string | none | derived | Census Bureau region (Northeast, Midwest, South, West), mapped from `state_abbr`. |
-| `size_class` | string | none | derived | `"large (250k+)"` if 2015-2019 population is at least 250,000, otherwise `"small (<250k)"`. |
-| `d_pti` | float | ratio points | derived | Change in price-to-income. Positive means the county became less affordable. |
-| `d_pay` | float | share points | derived | Change in payment-to-income. |
-| `pct_price` | float | percent | derived | Percent change in `zhvi_2024usd`. |
-| `pct_income` | float | percent | derived | Percent change in `median_hh_income_2024usd`. |
-| `pct_pop` | float | percent | derived | Percent change in `population`. |
-| `d_unemp` | float | percentage points | derived | Change in `unemp_rate`. |
-| `d_renter` | float | percentage points | derived | Change in `renter_share`, times 100. |
-| `d_pay_from_price_income` | float | share points | derived | Part of `d_pay` explained by prices and incomes: payment-to-income at 2020-2024 prices and incomes but the 2015-2019 mortgage rate, minus `payment_to_income_1`. |
-| `d_pay_from_rate` | float | share points | derived | Part of `d_pay` explained by the change in mortgage rates: `payment_to_income_2` minus that same counterfactual. The two parts add up to `d_pay`. |
+| fips | string | 5-digit code | ACS/Zillow/BLS | County FIPS code, used to join everything |
+| period | string | - | derived | "2015-2019" or "2020-2024" |
+| acs_name | string | - | ACS | County name, e.g. "Autauga County, Alabama" |
+| state_abbr | string | - | Zillow | State abbreviation |
+| population | float | people | ACS (B01003) | Total population |
+| median_hh_income_2024usd | float | $/year | ACS (B19013) | Median household income |
+| income_cv | float | ratio | derived | How noisy the income estimate is: (MOE / 1.645) / estimate |
+| income_low_reliability | bool | - | derived | True if income_cv > 0.30. We flag these, we don't drop them |
+| median_gross_rent_2024usd | float | $/month | ACS (B25064) | Median gross rent |
+| acs_median_home_value_2024usd | float | $ | ACS (B25077) | Median home value reported by owners. We use it to sanity check Zillow |
+| renter_share | float | 0 to 1 | derived from ACS (B25003) | Renter households / all occupied households |
+| zhvi_2024usd | float | $ | Zillow | Typical home value, averaged over the period's months |
+| zillow_months | int | months | Zillow | How many months had a Zillow value (max 60) |
+| labor_force | float | people | BLS | Average yearly labor force |
+| unemp_rate | float | % | derived from BLS | Total unemployed / total labor force over the 5 years |
+| bls_years | int | years | BLS | Years of BLS data in the period (always 5) |
+| mortgage_rate | float | % | FRED | Average 30-year fixed rate for the period. Same for every county (3.99 then 4.98) |
+| price_to_income | float | ratio | derived | zhvi / median income. Higher = less affordable |
+| annual_payment_2024usd | float | $/year | derived | Yearly mortgage payment on the typical home, 20% down, 30-year fixed |
+| payment_to_income | float | 0 to 1 | derived | annual payment / median income |
+
+## results/analysis/county_changes.csv
+
+Made by [12_analyze.py](scripts/12_analyze.py). One row per county (2,996 rows) with both periods next to each other. `_1` means 2015-2019 and `_2` means 2020-2024. Every change is the later period minus the earlier one.
+
+| column | type | units | source | description |
+|---|---|---|---|---|
+| fips | string | 5-digit code | county_period | County FIPS code |
+| population_1, population_2 | float | people | county_period | Population each period |
+| median_hh_income_2024usd_1, _2 | float | $/year | county_period | Median income each period |
+| zhvi_2024usd_1, _2 | float | $ | county_period | Zillow home value each period |
+| unemp_rate_1, _2 | float | % | county_period | Unemployment rate each period |
+| renter_share_1, _2 | float | 0 to 1 | county_period | Renter share each period |
+| mortgage_rate_1, _2 | float | % | county_period | Mortgage rate each period |
+| price_to_income_1, _2 | float | ratio | county_period | Price-to-income each period |
+| payment_to_income_1, _2 | float | 0 to 1 | county_period | Payment-to-income each period |
+| acs_name | string | - | county_period | County name |
+| state_abbr | string | - | county_period | State abbreviation |
+| region | string | - | derived | Census region (Northeast, Midwest, South, West) |
+| size_class | string | - | derived | "large (250k+)" or "small (<250k)", based on 2015-2019 population |
+| d_pti | float | ratio | derived | Change in price-to-income. Positive = got less affordable |
+| d_pay | float | 0 to 1 | derived | Change in payment-to-income |
+| pct_price | float | % | derived | % change in home value |
+| pct_income | float | % | derived | % change in median income |
+| pct_pop | float | % | derived | % change in population |
+| d_unemp | float | pct points | derived | Change in unemployment rate |
+| d_renter | float | pct points | derived | Change in renter share (x100) |
+| d_pay_from_price_income | float | 0 to 1 | derived | Part of d_pay that comes from prices and incomes (holds the mortgage rate at the 2015-2019 level) |
+| d_pay_from_rate | float | 0 to 1 | derived | Part of d_pay that comes from the mortgage rate change. This plus the one above = d_pay |
