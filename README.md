@@ -288,6 +288,33 @@ After integration, the datasets support the calculation of price-to-income and p
 
 All transformations should be documented, and the original downloaded data should remain unchanged wherever redistribution restrictions permit. This approach helps ensure that the analysis is transparent, reproducible, and appropriately acknowledges the limitations of each source.
 
+## Integration and Storage Strategy
+
+### Storage
+
+All data lives under [`data/`](data/) in three folders. [`data/raw/`](data/raw/) has each source exactly as we downloaded it: the ACS API responses as JSON, the ten BLS LAUS files as Excel (`laucnty15.xlsx` to `laucnty24.xlsx`), and the two FRED series as CSV. We never edit anything in there, and the file names match what the source calls them so they're easy to trace back. `data/interim/` has one cleaned CSV per source. Those get rebuilt on every run, so we don't commit them. [`data/processed/county_period.csv`](data/processed/county_period.csv) is the final table, and [`data_dictionary.md`](data_dictionary.md) explains each column.
+
+Each raw folder has a `MANIFEST.json` with every file's SHA-256 checksum, source URL and download time. If a file changes when it's downloaded again, the script prints a warning. Zillow is the one exception to committing raw data. Its terms don't allow redistribution, so we only commit its [manifest](data/raw/zillow/MANIFEST.json) and the script pulls the CSV fresh each time. Since Zillow updates monthly, a rerun may give slightly different numbers than ours.
+
+### Integration
+
+[`10_integrate.py`](scripts/10_integrate.py) joins everything on the 5-digit county FIPS code plus the period (2015-2019 or 2020-2024).
+
+The FIPS codes needed work first. Each source formats them a little differently, so the cleaning scripts zero-pad them to five digits, and `harmonize_fips()` in [`utils.py`](scripts/utils.py) fixes counties whose codes changed (Shannon County SD, Wade Hampton AK, and Bedford city VA). We left out Puerto Rico, Connecticut (it switched from counties to planning regions) and the old Valdez-Cordova area in Alaska, which split in 2019.
+
+To line up the time periods, we averaged Zillow's monthly values and FRED's mortgage rates within each period and pooled the BLS years. ACS already comes in 5-year chunks. Every dollar amount is in 2024 dollars using CPI-U.
+
+From [`integration_log.json`](results/quality/integration_log.json):
+
+| Step | Result |
+|---|---|
+| ACS + Zillow | 6,074 matched; 191 ACS-only, 1 Zillow-only |
+| + BLS | 6,074 matched; 190 BLS-only dropped |
+| Counties in both periods | 82 rows dropped |
+| Final table | 5,992 rows (2,996 counties x 2 periods) |
+
+We only kept counties with data in both periods, since the whole point is measuring the change between them.
+
 # Data Quality
 
 We checked data quality two times. [`05_profile_raw.py`](scripts/05_profile_raw.py) profiled every file before any
