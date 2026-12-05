@@ -2,19 +2,20 @@ import json
 
 import pandas as pd
 
-from utils import PROCESSED, QUALITY, ensure_dirs
+from utils import INTERIM, PROCESSED, QUALITY, ensure_dirs
 
 if __name__ == "__main__":
     ensure_dirs()
     df = pd.read_csv(PROCESSED / "county_period.csv", dtype={"fips": str})
     integ = json.loads((QUALITY / "integration_log.json").read_text())
     num = df.select_dtypes("number")
+    acs = pd.read_csv(INTERIM / "acs_clean.csv", dtype={"fips": str})
     r = {}
     r["completeness"] = {
         "rows": len(df), "counties": df["fips"].nunique(),
         "null_counts": {c: int(n) for c, n in df.isna().sum().items() if n},
         "counties_with_both_periods": int((df.groupby("fips")["period"].nunique() == 2).sum()),
-        "population_share_covered_by_period": (df.groupby("period")["population"].sum() / 1e6).round(1).to_dict(),
+        "population_share_covered_by_period": (df.groupby("period")["population"].sum() / acs.groupby("period")["population"].sum()).round(3).to_dict(),
         "join_losses": integ,
     }
     r["consistency"] = {

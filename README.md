@@ -1,6 +1,36 @@
-# COGA Housing Affordability Project
+# U.S. County Housing Affordability, 2015–2019 vs. 2020–2024
 
-This repository contains the data pipeline and analysis code for the **IS 477** course project investigating U.S. housing affordability across two periods: **2015–2019** and **2020–2024**.
+**Course:** IS 477 — Data Management, Curation & Reproducibility (Fall 2026)  
+**Repository:** [COGA-IS477-project](https://github.com/jogeshwaranish/COGA-IS477-project)
+
+## Contributors
+
+* **Anish Bellamkonda** — Pipeline orchestration ([`run_all.py`](run_all.py)), dependency management ([`requirements.txt`](requirements.txt), [`requirements-lock.txt`](requirements-lock.txt)), licensing ([`LICENSE`](LICENSE), [`DATA_LICENSE.md`](DATA_LICENSE.md)), and data quality, cleaning, and future work documentation.
+* **Aron Rista** — Visualization ([`scripts/13_visualize.py`](scripts/13_visualize.py)), schema and DataCite metadata ([`data_dictionary.md`](data_dictionary.md), [`metadata.json`](metadata.json)), and integration, storage, and challenges documentation.
+* **Eman Siddiqi** — Repository data tracking ([`.gitignore`](.gitignore)), raw and processed data curation, dataset profiles, reproducibility instructions, and final release verification.
+* **Steven Wang** — Post-integration population coverage validation ([`scripts/11_quality_post.py`](scripts/11_quality_post.py)), statistical and decomposition analysis ([`scripts/12_analyze.py`](scripts/12_analyze.py)), and executive summary, findings, and references documentation.
+
+> **Contribution Statement:** All four team members contributed to project design, pipeline development, quality assurance, and final report authoring, with each member committing their assigned scripts, documentation, and review updates directly to the repository history.
+
+## Summary
+
+Housing affordability in the United States deteriorated sharply between the late-2010s and the post-2020 housing market, yet national headlines often obscure how unevenly those pressures landed across local communities and whether higher monthly mortgage burdens stemmed primarily from surging home prices or rising interest rates. This project investigates county-level changes in U.S. housing affordability between two five-year windows—**2015–2019** and **2020–2024**—by integrating four public data sources into a reproducible panel of **2,996 U.S. counties** ([`data/processed/county_period.csv`](data/processed/county_period.csv)).
+
+Our workflow addresses four research questions:
+
+1. **RQ1 (Overall Affordability Shift):** How did county-level price-to-income and mortgage payment-to-income ratios change between 2015–2019 and 2020–2024?
+2. **RQ2 (Geographic and Size Patterns):** Which states, Census regions, and county population tiers experienced the largest declines in affordability?
+3. **RQ3 (Local Economic Correlates):** Which local economic and demographic shifts—unemployment rate changes, real income growth, population growth, and renter-share changes—are associated with larger affordability losses?
+4. **RQ4 (Price vs. Interest Rate Decomposition):** How much of the increase in monthly mortgage payment burden came from home price growth outpacing household income versus higher 30-year fixed mortgage rates?
+
+Across the 2,996 counties tracked in both periods, housing became less affordable in **89.3%** of counties. The median price-to-income ratio rose from **2.85** in 2015–2019 to **3.32** in 2020–2024 as inflation-adjusted median home values climbed **22.0%** while real median household income grew only **3.4%**. Monthly payment-to-income burden rose from **13.0%** (`0.130`) to **17.1%** (`0.171`), with **56%** (`0.023` of the `0.041` median increase) driven by home prices outpacing incomes and the remainder (`0.019`) driven by average 30-year mortgage rates rising from **3.99%** to **4.98%**. Affordability losses were steepest in the West (median price-to-income increase of **+0.927**) and in large counties of 250,000 or more residents (**+0.652** vs. **+0.480** in smaller counties).
+
+We structured the repository around the **USGS Science Data Lifecycle Model** (Plan, Acquire, Process, Analyze, Preserve, and Publish/Share):
+
+* **Plan & Acquire:** Stages 01–04 ([`scripts/01_acquire_zillow.py`](scripts/01_acquire_zillow.py) through [`scripts/04_acquire_fred.py`](scripts/04_acquire_fred.py)) retrieve Zillow ZHVI, U.S. Census ACS 5-year estimates, BLS LAUS spreadsheets, and FRED macroeconomic series while recording SHA-256 checksums in raw `MANIFEST.json` files.
+* **Process:** Stages 05–11 ([`scripts/05_profile_raw.py`](scripts/05_profile_raw.py) through [`scripts/11_quality_post.py`](scripts/11_quality_post.py)) profile raw inputs, standardize five-digit FIPS identifiers, adjust monetary values to 2024 dollars via CPI-U, join sources into [`data/processed/county_period.csv`](data/processed/county_period.csv), and validate pre- and post-integration quality metrics in [`results/quality/`](results/quality/).
+* **Analyze:** Stages 12–13 ([`scripts/12_analyze.py`](scripts/12_analyze.py) and [`scripts/13_visualize.py`](scripts/13_visualize.py)) compute period deltas, standardized regressions, counterfactual payment decompositions, and publication figures in [`results/analysis/`](results/analysis/) and [`results/figures/`](results/figures/).
+* **Preserve & Publish/Share:** Standardized schemas ([`data_dictionary.md`](data_dictionary.md)), DataCite metadata ([`metadata.json`](metadata.json)), explicit code and data licenses ([`LICENSE`](LICENSE), [`DATA_LICENSE.md`](DATA_LICENSE.md)), and deterministic execution via [`run_all.py`](run_all.py) ensure the workflow remains transparent and reproducible.
 
 ## Quick Start Instructions
 
@@ -360,3 +390,44 @@ We kept them and recorded the count in `zillow_months` column so that analyses c
 - **Independent sources agree:** Zillow and ACS home values correlate at 0.95–0.96 after the join. A
   misaligned join on FIPS would destroy that correlation.
 
+## Findings
+
+All quantitative outputs below are produced by [`scripts/12_analyze.py`](scripts/12_analyze.py) from [`data/processed/county_period.csv`](data/processed/county_period.csv) and saved in [`results/analysis/summary.json`](results/analysis/summary.json), [`results/analysis/county_changes.csv`](results/analysis/county_changes.csv), [`results/analysis/state_changes.csv`](results/analysis/state_changes.csv), [`results/analysis/top_counties.csv`](results/analysis/top_counties.csv), and [`results/analysis/regression.txt`](results/analysis/regression.txt).
+
+![Two-period scatter plot of county price-to-income ratios](results/figures/fig1_pti_scatter.png)
+
+### RQ1: Overall Affordability Shift
+Across all **2,996** matched counties, housing became less affordable in **89.3%** of counties between 2015–2019 and 2020–2024, shown by points rising above the parity line in [`fig1_pti_scatter.png`](results/figures/fig1_pti_scatter.png). The median price-to-income ratio rose from **2.85** in 2015–2019 to **3.32** in 2020–2024 (+0.47). This increase reflects real home values (`zhvi_2024usd`) rising by a median of **22.0%**, while real median household income (`median_hh_income_2024usd`) grew by a median of **3.4%**. Over the same period, the median mortgage payment-to-income ratio rose from **0.130** (13.0%) to **0.171** (17.1%).
+
+### RQ2: Regional, State, and County-Size Patterns
+Price-to-income ratios increased across every Census region, led by the **West** with a median change of **+0.927**, ahead of the **South** (**+0.497**), **Northeast** (**+0.462**), and **Midwest** (**+0.425**). Counties with at least 250,000 residents in 2015–2019 saw a larger median price-to-income increase (**+0.652**) than counties under 250,000 residents (**+0.480**). Among individual states in [`results/analysis/state_changes.csv`](results/analysis/state_changes.csv) and [`fig2_state_change.png`](results/figures/fig2_state_change.png), the top five increases in median county price-to-income were **HI (+1.751)**, **ID (+1.601)**, **UT (+1.264)**, **WA (+1.142)**, and **ME (+1.067)**.
+
+### RQ3: Economic Correlates of Affordability Losses
+A standardized ordinary least squares regression with `HC1` robust standard errors and Census region fixed effects (`n = 2,996`, $R^2 = 0.360$; full table in [`results/analysis/regression.txt`](results/analysis/regression.txt)) links larger price-to-income gains to slower real income growth, faster population growth, and western geography:
+
+| Standardized Predictor | Std. Coeff. | *p*-value | Direction |
+|---|---:|---:|---|
+| Real income growth (`pct_income`) | -0.397 | < 0.0001 | Higher income growth lowers price-to-income change |
+| Population growth (`pct_pop`) | +0.322 | < 0.0001 | Higher population growth raises price-to-income change |
+| West region vs. Midwest (`C(region)[T.West]`) | +1.111 | < 0.0001 | Larger increase in the West holding other variables fixed |
+| Unemployment change (`d_unemp`) | +0.043 | 0.0554 | Small positive effect; slightly above the 0.05 threshold |
+| Renter share change (`d_renter`) | -0.021 | 0.2440 | Statistically indistinguishable from zero |
+
+### RQ4: Prices vs. Mortgage Rates
+Comparing actual 2020–2024 payment-to-income against a counterfactual using 2020–2024 prices and incomes at the 2015–2019 average 30-year mortgage rate (**3.99%** vs. **4.98%** in 2020–2024; [`fig3_rq4_decomposition.png`](results/figures/fig3_rq4_decomposition.png)), the median payment-to-income increase of **+0.041** splits into **+0.023** from prices relative to incomes and **+0.019** from higher mortgage rates.
+
+## References
+
+### Datasets
+* **Freddie Mac (via FRED):** *30-Year Fixed Rate Mortgage Average in the United States (`MORTGAGE30US`)*. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MORTGAGE30US ([`data/raw/fred/MORTGAGE30US.csv`](data/raw/fred/MORTGAGE30US.csv)).
+* **U.S. Bureau of Economic Analysis / U.S. Bureau of Labor Statistics (via FRED):** *Consumer Price Index for All Urban Consumers: All Items in U.S. City Average (`CPIAUCSL`)*. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/CPIAUCSL ([`data/raw/fred/CPIAUCSL.csv`](data/raw/fred/CPIAUCSL.csv)).
+* **U.S. Bureau of Labor Statistics (BLS):** *Local Area Unemployment Statistics (LAUS) County Annual Averages, 2015–2024 (`laucnty15.xlsx`–`laucnty24.xlsx`)*. https://www.bls.gov/lau/ ([`data/raw/bls/`](data/raw/bls/)).
+* **U.S. Census Bureau:** *American Community Survey (ACS) 5-Year Estimates, 2015–2019 and 2020–2024 (Tables `B01003`, `B19013`, `B25003`, `B25064`, `B25077`)*. https://api.census.gov/ ([`data/raw/acs/acs5_2019.json`](data/raw/acs/acs5_2019.json), [`data/raw/acs/acs5_2024.json`](data/raw/acs/acs5_2024.json)).
+* **Zillow Research:** *Zillow Home Value Index (ZHVI) — All Homes (SFR, Condo/Co-op) Time Series, Smoothed, Seasonally Adjusted, Middle Tier, County Level*. https://www.zillow.com/research/data/ ([`data/raw/zillow/MANIFEST.json`](data/raw/zillow/MANIFEST.json)).
+
+### Software Packages
+* **matplotlib:** Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, 9(3), 90–95. https://matplotlib.org/
+* **openpyxl:** Gazoni, E., & Clark, C. *openpyxl — A Python library to read/write Excel 2010 xlsx/xlsm files*. https://openpyxl.readthedocs.io/
+* **pandas:** McKinney, W. (2010). Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61. https://pandas.pydata.org/
+* **requests:** Reitz, K., et al. *Requests: HTTP for Humans*. https://requests.readthedocs.io/
+* **statsmodels:** Seabold, S., & Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference*, 92–96. https://www.statsmodels.org/

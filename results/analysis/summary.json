@@ -1,0 +1,68 @@
+{
+  "counties": 2996,
+  "rq1": {
+    "median_pti": {
+      "2015-2019": 2.85,
+      "2020-2024": 3.32
+    },
+    "median_payment_to_income": {
+      "2015-2019": 0.13,
+      "2020-2024": 0.171
+    },
+    "share_counties_pti_rose": 0.893,
+    "median_pct_change_price": 22.0,
+    "median_pct_change_income": 3.4
+  },
+  "rq2": {
+    "median_d_pti_by_region": {
+      "Midwest": 0.425,
+      "Northeast": 0.462,
+      "South": 0.497,
+      "West": 0.927
+    },
+    "median_d_pti_by_size": {
+      "large (250k+)": 0.652,
+      "small (<250k)": 0.48
+    },
+    "top5_states": {
+      "HI": 1.751,
+      "ID": 1.601,
+      "UT": 1.264,
+      "WA": 1.142,
+      "ME": 1.067
+    }
+  },
+  "rq3": {
+    "r_squared": 0.36,
+    "n": 2996,
+    "std_coefficients": {
+      "Intercept": -0.273,
+      "C(region)[T.Northeast]": 0.139,
+      "C(region)[T.South]": 0.239,
+      "C(region)[T.West]": 1.111,
+      "d_unemp": 0.043,
+      "pct_income": -0.397,
+      "pct_pop": 0.322,
+      "d_renter": -0.021
+    },
+    "p_values": {
+      "Intercept": 0.0,
+      "C(region)[T.Northeast]": 0.0157,
+      "C(region)[T.South]": 0.0,
+      "C(region)[T.West]": 0.0,
+      "d_unemp": 0.0554,
+      "pct_income": 0.0,
+      "pct_pop": 0.0,
+      "d_renter": 0.244
+    }
+  },
+  "rq4": {
+    "median_d_payment_to_income": 0.041,
+    "median_part_from_price_income": 0.023,
+    "median_part_from_rate": 0.019,
+    "mortgage_rate": {
+      "2015-2019": 3.99,
+      "2020-2024": 4.98
+    }
+  }
+}
