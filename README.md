@@ -380,6 +380,23 @@ ACS vintages exactly. One issue does remain. The median county has 60 Zillow mon
 least 57 in 2020–2024). For those counties the "2015–2019" price is really an average of the years that started popping up in and then continue.
 We kept them and recorded the count in `zillow_months` column so that analyses can filter on it.
 
+### Completeness
+The raw Zillow file covers 3,107 counties. Within our 2015–2024 window (120 months), 17,928 monthly values
+are missing (4.81%), concentrated in 622 counties that have at least one gap, mostly small counties where
+Zillow's series starts late. The ACS has 3,220 county rows in the 2019 vintage and 3,222 in the 2024 vintage
+with no blank cells, but 27 cells hold negative sentinel codes that mean "estimate not available": mostly
+median gross rent (11) and median home value plus its margin of error (7 + 7), and one median household
+income in 2024. BLS LAUS has 32,205 county-year rows, and 78 of them have all four numeric fields blank
+(312 null cells). Both FRED series are complete for the window (521 weekly mortgage rates, 120 monthly CPI values).
+
+Zillow limits coverage. 216 ACS counties have no Zillow series in 2015–2019 and 143 have none in 2020–2024,
+which leaves 2,996 and 3,079 counties present in all three county-level sources. After integration the table
+has 5,992 rows, exactly 2,996 counties × 2 periods, and every county appears in both periods. The only column
+with nulls is `median_gross_rent_2024usd` (3 rows), which none of our affordability measures use. Because the
+dropped counties are very small, the counties we kept cover 99.9% of the ACS population (excluding Puerto Rico
+and Connecticut) in both periods.
+
+
 ### Why we believe the integration worked
 - **The row counts add up.** 6,074 county-period rows matched across ACS, Zillow and BLS; removing the 82 rows
   for the 41 counties found in only one period leaves 5,992 rows, the final table size
@@ -389,6 +406,57 @@ We kept them and recorded the count in `zillow_months` column so that analyses c
 - **The keys are clean:** no duplicate or invalid pairs, and every county has both periods.
 - **Independent sources agree:** Zillow and ACS home values correlate at 0.95–0.96 after the join. A
   misaligned join on FIPS would destroy that correlation.
+
+
+## Data cleaning
+
+Each source has its own cleaning script, and each script writes the rows it changed or removed to a
+`cleaning_log_*.json` file in [results/quality/](results/quality/). The steps are:
+
+**FIPS harmonization (all county sources).** All three county sources go through one shared function,
+`harmonize_fips` in [`utils.py`](scripts/utils.py), so they make the same geographic decisions. It drops
+Puerto Rico (state 72), which has no Zillow or LAUS county series; Connecticut (state 09), because of the
+county-to-planning-region switch described under Data quality; and the Valdez-Cordova, Alaska codes
+(02261, 02063, 02066), because that census area split in 2019 with no one-to-one mapping. It also holds a
+recode map for older county changes (Shannon County, SD → Oglala Lakota; Wade Hampton, AK → Kusilvak;
+Bedford city, VA → Bedford County). The logs show 0 rows recoded, because the 2015+ vintages already use
+the new codes, but we kept the map as a safeguard. Exclusions removed 960 Zillow rows (8 Connecticut counties
+× 120 months), 176 ACS rows and 807 BLS rows.
+
+**Zillow: wide to long** ([`06_clean_zillow.py`](scripts/06_clean_zillow.py)). Zillow publishes one row per
+county with one column per month, which can't be joined on date. We melted the 3,107 county rows into one
+row per (county, month) and kept January 2015–December 2024, giving 372,840 rows. We dropped the 17,928 rows
+with no value (we didn't impute; a county simply contributes fewer months). There were 0 non-positive values
+to remove. We moved Zillow's end-of-month dates to the first of the month so they line up with FRED's monthly
+dates. Output: 353,952 rows covering 3,079 counties
+([cleaning_log_zillow.json](results/quality/cleaning_log_zillow.json)).
+
+**ACS: sentinel values to nulls** ([`07_clean_acs.py`](scripts/07_clean_acs.py)). The Census API returns large
+negative numbers (such as −666666666) when an estimate isn't available. Left in, a single one would push a
+county's average or ratio far off. We set all 27 of them to null. We mapped the 2019 vintage to the
+2015–2019 period and 2024 to 2020–2024, then ran FIPS harmonization. We derived `renter_share` (renter ÷
+occupied units) and an income CV from the margin of error, and flagged the 10 rows with CV > 0.30 without
+dropping them. We dropped one row whose median household income was missing, because income is the
+denominator of every affordability ratio. Output: 6,265 rows from 6,442
+([cleaning_log_acs.json](results/quality/cleaning_log_acs.json)).
+
+**BLS LAUS: missing counts and rate recomputation** ([`08_clean_bls.py`](scripts/08_clean_bls.py)). There were
+no duplicate (fips, year) rows. We dropped the 78 rows with blank labor-force counts, since nothing in them
+could be recovered. We then recomputed each unemployment rate as 100 × unemployed ÷ labor force, so the
+rate always matches the counts we later aggregate. No row differed from the published rate by more than
+0.15 points, so this only removes rounding. Output: 31,320 rows, with 3,132 counties having all ten years
+([cleaning_log_bls.json](results/quality/cleaning_log_bls.json)).
+
+**FRED: weekly mortgage rates to monthly** ([`09_clean_fred.py`](scripts/09_clean_fred.py)). MORTGAGE30US is
+weekly, while CPI and Zillow are monthly. We averaged the weekly rates within each calendar month (no weeks
+were missing), joined them to monthly CPI-U and kept the 2015–2024 window, producing all 120 expected months
+([cleaning_log_fred.json](results/quality/cleaning_log_fred.json)).
+
+**Inflation adjustment** ([`10_integrate.py`](scripts/10_integrate.py)). So the two periods compare in
+real terms, every dollar value is converted to 2024 dollars using the 2024 average CPI-U (313.698). Monthly
+ZHVI values are deflated before they're averaged into a period, and ACS dollar figures, which are published
+in their vintage year's dollars, are scaled by the ratio of 2024 CPI to the vintage year's CPI.
+
 
 ## Findings
 
@@ -415,6 +483,39 @@ A standardized ordinary least squares regression with `HC1` robust standard erro
 
 ### RQ4: Prices vs. Mortgage Rates
 Comparing actual 2020–2024 payment-to-income against a counterfactual using 2020–2024 prices and incomes at the 2015–2019 average 30-year mortgage rate (**3.99%** vs. **4.98%** in 2020–2024; [`fig3_rq4_decomposition.png`](results/figures/fig3_rq4_decomposition.png)), the median payment-to-income increase of **+0.041** splits into **+0.023** from prices relative to incomes and **+0.019** from higher mortgage rates.
+
+
+
+## Future work
+
+### Lessons learned
+
+**Check the units of computed values, not just whether the code runs.** The post-integration report
+once listed "population share covered" as 320.6. That was total population in millions, not a share.
+The script ran without errors, so nothing warned us. Every computed number needs a quick sanity
+check against what it's supposed to mean.
+
+**Make every step write a log.** Because each cleaning and integration step writes its counts to a
+JSON log, we could account for every dropped row and write this report from real numbers. It also made
+problems like Connecticut's geography change visible early.
+
+**Pin down geography before anything else.** County FIPS codes look stable, but Connecticut's
+planning regions, the Valdez-Cordova split and the uneven coverage across sources caused more work than
+any single cleaning step.
+
+### Possible extensions
+- **Rural–urban classification.** We split counties into large and small at 250,000 people. Joining the
+  USDA Rural-Urban Continuum Codes (also keyed on FIPS) would show whether affordability changed
+  differently in metro, small-town and rural counties, which a single population cutoff can't capture.
+- **Yearly instead of 5-year periods.** Two 5-year averages hide when affordability changed, in particular
+  the jump in mortgage rates during 2022. Zillow, BLS and FRED are already annual or finer; ACS 1-year
+  estimates (counties of 65,000+ people) would allow a yearly panel for larger counties.\
+- **A fixed Zillow snapshot.** Because Zillow updates its file monthly, our numbers drift over time. Keeping
+  a snapshot in access-controlled storage (such as Box) and depositing the release in Zenodo for a DOI would
+  make the results exactly reproducible.
+
+
+
 
 ## References
 
