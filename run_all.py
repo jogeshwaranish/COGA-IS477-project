@@ -5,7 +5,7 @@ from pathlib import Path
 
 STAGES = [
     "01_acquire_zillow.py", "02_acquire_acs.py", "03_acquire_bls.py", "04_acquire_fred.py","05_profile_raw.py","06_clean_zillow.py", "07_clean_acs.py", "08_clean_bls.py", "09_clean_fred.py","10_integrate.py",
-    "11_quality_post.py",
+    "11_quality_post.py","12_analyze.py", "13_visualize.py",
     # final scripts to come later
 ]
 
