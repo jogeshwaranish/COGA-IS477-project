@@ -484,7 +484,21 @@ A standardized ordinary least squares regression with `HC1` robust standard erro
 ### RQ4: Prices vs. Mortgage Rates
 Comparing actual 2020–2024 payment-to-income against a counterfactual using 2020–2024 prices and incomes at the 2015–2019 average 30-year mortgage rate (**3.99%** vs. **4.98%** in 2020–2024; [`fig3_rq4_decomposition.png`](results/figures/fig3_rq4_decomposition.png)), the median payment-to-income increase of **+0.041** splits into **+0.023** from prices relative to incomes and **+0.019** from higher mortgage rates.
 
+## Challenges
 
+The first problem we hit was the Census API, which now requires a key. [`02_acquire_acs.py`](scripts/02_acquire_acs.py) reads it from a `CENSUS_API_KEY` environment variable so the key never ends up in the repo. ACS data is public domain, so we also committed the raw JSON in [`data/raw/acs/`](data/raw/acs/). If those files are already there the script skips the download, which means someone cloning the repo doesn't need a key.
+
+Zillow was the opposite situation. We wanted all raw data in the repo, but Zillow's terms of use don't allow redistributing their files, so we only committed the download script and the [checksum manifest](data/raw/zillow/MANIFEST.json). The catch is that Zillow updates the file every month, and anyone rerunning the pipeline later could get slightly different numbers than ours. At least the script warns you when the checksum changes.
+
+BLS rejected requests from our Python scripts until we added a descriptive User-Agent header in [`utils.py`](scripts/utils.py). Its spreadsheets were also messy, with title rows, a blank column and footnotes mixed in with the data, so the reader in [`loaders.py`](scripts/loaders.py) only keeps rows that have a numeric FIPS code and year.
+
+ACS had its own quirk. Instead of leaving a missing value blank, the Census API fills in codes like -666666666, which would throw off any average they ended up in. [`07_clean_acs.py`](scripts/07_clean_acs.py) turns them into nulls first thing.
+
+County codes changed more than we expected. Connecticut replaced its 8 counties with 9 planning regions, a few counties in South Dakota, Alaska and Virginia were renamed or merged, and Valdez-Cordova in Alaska split in two in 2019. To keep every cleaning script consistent, we put all of these rules in one function, `harmonize_fips()` in [`utils.py`](scripts/utils.py).
+
+Some of our problems were our own fault. For most of the semester `.gitignore` excluded the entire `data/` folder, so the raw ACS, BLS and FRED files never got pushed, even though our status report said they had. We caught it while planning the final milestone and changed `.gitignore` to skip only the interim files and the raw Zillow CSV. Separately, the population coverage check in [`11_quality_post.py`](scripts/11_quality_post.py) printed 320.6, which turned out to be total population in millions rather than a share. It now divides by the ACS total.
+
+Last, four people editing one README at the same time meant a lot of rejected pushes and diverged branches. Pulling before every edit, setting `git config pull.rebase true`, and having each person stick to their own sections cut down on most of it.
 
 ## Future work
 
