@@ -535,7 +535,7 @@ any single cleaning step.
 
 ### Datasets
 * **Freddie Mac (via FRED):** *30-Year Fixed Rate Mortgage Average in the United States (`MORTGAGE30US`)*. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MORTGAGE30US ([`data/raw/fred/MORTGAGE30US.csv`](data/raw/fred/MORTGAGE30US.csv)).
-* **U.S. Bureau of Economic Analysis / U.S. Bureau of Labor Statistics (via FRED):** *Consumer Price Index for All Urban Consumers: All Items in U.S. City Average (`CPIAUCSL`)*. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/CPIAUCSL ([`data/raw/fred/CPIAUCSL.csv`](data/raw/fred/CPIAUCSL.csv)).
+* **U.S. Bureau of Labor Statistics (via FRED):** *Consumer Price Index for All Urban Consumers: All Items in U.S. City Average (`CPIAUCSL`)*. Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/CPIAUCSL ([`data/raw/fred/CPIAUCSL.csv`](data/raw/fred/CPIAUCSL.csv)).
 * **U.S. Bureau of Labor Statistics (BLS):** *Local Area Unemployment Statistics (LAUS) County Annual Averages, 2015–2024 (`laucnty15.xlsx`–`laucnty24.xlsx`)*. https://www.bls.gov/lau/ ([`data/raw/bls/`](data/raw/bls/)).
 * **U.S. Census Bureau:** *American Community Survey (ACS) 5-Year Estimates, 2015–2019 and 2020–2024 (Tables `B01003`, `B19013`, `B25003`, `B25064`, `B25077`)*. https://api.census.gov/ ([`data/raw/acs/acs5_2019.json`](data/raw/acs/acs5_2019.json), [`data/raw/acs/acs5_2024.json`](data/raw/acs/acs5_2024.json)).
 * **Zillow Research:** *Zillow Home Value Index (ZHVI) — All Homes (SFR, Condo/Co-op) Time Series, Smoothed, Seasonally Adjusted, Middle Tier, County Level*. https://www.zillow.com/research/data/ ([`data/raw/zillow/MANIFEST.json`](data/raw/zillow/MANIFEST.json)).
