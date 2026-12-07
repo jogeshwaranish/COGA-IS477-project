@@ -47,17 +47,10 @@ Install the required Python packages:
 pip install -r requirements.txt
 ```
 
-### 3. Set Your Census API Key
-Set your U.S. Census API key as an environment variable using the command for your operating system and remember to activate it:
+### 3. Data
 
-* **Windows (PowerShell):**
-  ```powershell
-  $env:CENSUS_API_KEY="your_api_key"
-  ```
-* **macOS / Linux:**
-  ```bash
-  export CENSUS_API_KEY="your_key_here"
-  ```
+ACS, BLS and FRED files are already in `data/raw/`, so no API key is needed.
+Zillow data is hosted on [Box](https://uofi.box.com/s/y8rzr7og0y6m38mzmghbuncdxkuenkez) due to Zillow's Terms of Use. `scripts/01_acquire_zillow.py` downloads it automatically to `data/raw/zillow/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv`. No manual step needed.
 
 ### 4. Run the Pipeline
 Execute the main script to run the data pipeline and analysis:
@@ -96,7 +89,7 @@ The monthly observations are transformed during preprocessing to create comparab
 - Original frequency: Monthly
 - Geographic level: County
 - Time coverage: 2000 through the latest available reporting period
-- Records: [Insert number of county records after download]
+- Records: 3107
 - Repository location: `data/raw/zillow/`
 - Source: https://www.zillow.com/research/data/
 
@@ -148,7 +141,7 @@ The ACS data is transformed into a consistent structure so that the two five-yea
 - Geographic level: County.
 - Time coverage: 2015–2019 and 2020–2024.
 - Tables: B19013, B01003, B25003, B25064, and B25077.
-- Records: [Insert number of county observations after processing].
+- Records: 6442.
 - Repository location: `data/raw/acs/` (confirm actual folder name).
 - Source: https://api.census.gov/
 
@@ -208,8 +201,8 @@ The state and county FIPS codes are combined into a five-digit identifier. Annua
 - Geographic level: County.
 - Time coverage: 2015–2024.
 - Original files: `laucntyYY.xlsx`.
-- Records: [Insert total records across the ten annual files].
-- Repository location: `data/raw/bls_laus/` (confirm actual folder name).
+- Records: 32205.
+- Repository location: `data/raw/bls/`.
 - Source: https://www.bls.gov/lau/
 
 ### Legal and Ethical Considerations
@@ -267,7 +260,7 @@ The mortgage rate series contains weekly observations, while CPI contains monthl
 - Geographic level: National.
 - Time coverage: 2015–2024.
 - Series: MORTGAGE30US and CPIAUCSL.
-- Records: [Insert number of observations for each series].
+- Records: 521.
 - Repository location: `data/raw/fred/` (confirm actual folder name).
 - Source: https://fred.stlouisfed.org/
 

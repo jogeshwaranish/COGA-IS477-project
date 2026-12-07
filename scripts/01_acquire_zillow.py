@@ -2,8 +2,9 @@
 from loaders import ZILLOW_FILE
 from utils import download, ensure_dirs
 
-URL = ("https://files.zillowstatic.com/research/public_csvs/zhvi/"
-       "County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv")
+
+
+URL = "https://uofi.box.com/shared/static/y8rzr7og0y6m38mzmghbuncdxkuenkez.csv"
 
 if __name__ == "__main__":
     ensure_dirs()
