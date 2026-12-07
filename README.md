@@ -37,7 +37,7 @@ We structured the repository around the **USGS Science Data Lifecycle Model** (P
 ### 1. Clone the Repository
 Open your terminal, clone the repository, and navigate into the project directory:
 ```bash
-git clone [https://github.com/jogeshwaranish/COGA-IS477-project.git](https://github.com/jogeshwaranish/COGA-IS477-project.git)
+git clone https://github.com/jogeshwaranish/COGA-IS477-project.git
 cd COGA-IS477-project
 ```
 
@@ -142,7 +142,7 @@ The ACS data is transformed into a consistent structure so that the two five-yea
 - Time coverage: 2015–2019 and 2020–2024.
 - Tables: B19013, B01003, B25003, B25064, and B25077.
 - Records: 6442.
-- Repository location: `data/raw/acs/` (confirm actual folder name).
+- Repository location: `data/raw/acs/`.
 - Source: https://api.census.gov/
 
 ### Legal and Ethical Considerations
@@ -261,7 +261,7 @@ The mortgage rate series contains weekly observations, while CPI contains monthl
 - Time coverage: 2015–2024.
 - Series: MORTGAGE30US and CPIAUCSL.
 - Records: 521.
-- Repository location: `data/raw/fred/` (confirm actual folder name).
+- Repository location: `data/raw/fred/`.
 - Source: https://fred.stlouisfed.org/
 
 ### Legal and Ethical Considerations
